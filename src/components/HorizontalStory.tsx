@@ -59,7 +59,7 @@ export default function HorizontalStory({ onOpenEnquiry }: HorizontalStoryProps)
     <section
       id="chapters"
       ref={sectionRef}
-      className="relative bg-canvas border-t border-divider-subtle py-16 sm:py-22 px-5 sm:px-8 lg:px-12 overflow-x-clip"
+      className="relative bg-canvas border-t border-divider-subtle py-14 sm:py-16 px-5 sm:px-8 lg:px-12 overflow-x-clip"
     >
       <div className="max-w-[1440px] mx-auto">
         {/* Compact Header Strip */}

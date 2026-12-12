@@ -82,7 +82,7 @@ export default function HeroScrub() {
   return (
     <section
       ref={sectionRef}
-      className="relative h-[165vh] lg:h-[185vh] motion-reduce:h-screen bg-hero-bg overflow-x-clip"
+      className="relative h-[130vh] lg:h-[145vh] motion-reduce:h-screen bg-hero-bg overflow-x-clip"
       aria-label="Himalayan Hero"
     >
       <div ref={pinRef} className="sticky top-0 h-screen w-full overflow-hidden">

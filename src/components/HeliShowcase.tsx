@@ -1085,11 +1085,11 @@ export default function HeliShowcase({ onOpenEnquiry }: HeliShowcaseProps) {
     <section
       id="helicopter"
       ref={sectionRef}
-      className="bg-aviation-navy text-canvas border-t border-white/10 py-16 sm:py-24 px-5 sm:px-8 lg:px-12"
+      className="bg-aviation-navy text-canvas border-t border-white/10 py-14 sm:py-18 px-5 sm:px-8 lg:px-12"
     >
       <div className="max-w-[1440px] mx-auto">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4 mb-10 sm:mb-14 font-mono text-[11px] tracking-[0.24em] uppercase text-canvas/65">
-          <span>06 · Nepal Heli Services · Aviation Division</span>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4 mb-8 sm:mb-10 font-mono text-[11px] tracking-[0.24em] uppercase text-canvas/65">
+          <span>05 · Nepal Heli Services · Aviation Division</span>
           <span>9N-AKB Multi-Corridor 3D Flight Stage</span>
         </div>
 

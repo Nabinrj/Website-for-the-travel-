@@ -9,7 +9,7 @@ export default function FinalCinematicCTA({ onOpenEnquiry }: FinalCinematicCTAPr
   return (
     <section
       aria-label="Plan Your Journey Epilogue"
-      className="group relative min-h-[76vh] flex items-center justify-center overflow-hidden bg-ink text-canvas px-5 sm:px-8 lg:px-12 py-24"
+      className="group relative min-h-[54vh] flex items-center justify-center overflow-hidden bg-ink text-canvas px-5 sm:px-8 lg:px-12 py-16"
     >
       <img
         src={MEDIA.heroSky}

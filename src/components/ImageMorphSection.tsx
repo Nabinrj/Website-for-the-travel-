@@ -95,8 +95,8 @@ export default function ImageMorphSection() {
   return (
     <div id="story" className="bg-canvas border-t border-divider-subtle">
       {/* Compact Editorial Lead-In */}
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-16 sm:pt-22 pb-10 sm:pb-14">
-        <div className="flex items-center justify-between border-b border-divider-subtle pb-4 mb-8 font-mono text-[11px] tracking-[0.24em] uppercase text-muted">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-12 sm:pt-16 pb-8 sm:pb-10">
+        <div className="flex items-center justify-between border-b border-divider-subtle pb-4 mb-6 font-mono text-[11px] tracking-[0.24em] uppercase text-muted">
           <span>03 · The Horizon Threshold</span>
           <span>Thamel, Kathmandu · 26 Years</span>
         </div>
@@ -116,7 +116,7 @@ export default function ImageMorphSection() {
       <section
         ref={sectionRef}
         aria-label="The Horizon Threshold"
-        className="relative h-[210vh] motion-reduce:h-screen w-full bg-canvas overflow-x-clip"
+        className="relative h-[155vh] motion-reduce:h-screen w-full bg-canvas overflow-x-clip"
       >
         <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
           <div

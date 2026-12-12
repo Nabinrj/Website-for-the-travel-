@@ -96,3 +96,18 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.shelf-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0f1110;
+  opacity: var(--shade, 0);
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.shelf-cover-shadow {
+  box-shadow: 0 30px 60px -28px rgba(20, 16, 10, 0.55), 0 4px 16px rgba(20, 16, 10, 0.14);
+}
+

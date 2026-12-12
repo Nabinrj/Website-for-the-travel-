@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #E7E3DA;
+  --color-canvas-secondary: #D6CEC0;
+  --color-surface-glass: rgba(242, 237, 226, 0.92);
+  --color-ink: #171918;
+  --color-body: #4A4641;
+  --color-body-deep: #3F3C37;
+  --color-muted: #77736B;
+  --color-bronze: #9A8064;
+  --color-bronze-hover: #8D724D;
+  --color-brand-green: #1B7F4B;
+  --color-brand-green-light: #52C878;
+  --color-hero-bg: #29313f;
+  --color-aviation-navy: #0C1B2A;
+  --color-divider: #C9CBC4;
+  --color-divider-subtle: rgba(23, 25, 24, 0.14);
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-green);
+    outline-offset: 2px;
+  }
+}
+
+/* Custom editorial scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-canvas-secondary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-bronze);
+}
+
+.liquid-glass-btn {
+  background: linear-gradient(135deg, rgba(242, 237, 226, 0.22), rgba(242, 237, 226, 0.08));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(242, 237, 226, 0.38);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.liquid-glass-btn:hover {
+  background: linear-gradient(135deg, rgba(242, 237, 226, 0.32), rgba(242, 237, 226, 0.14));
+  border-color: rgba(242, 237, 226, 0.6);
+}
+
+.nav-glass {
+  background-color: var(--color-surface-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 10px 35px rgba(23, 25, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

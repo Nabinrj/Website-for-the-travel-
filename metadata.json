@@ -1,0 +1,6 @@
+{
+  "name": "Galaxy World Travels Services × Nepal Heli Services",
+  "description": "Himalayan treks, cultural journeys, and helicopter tours across Nepal, Bhutan, and Tibet — planned from Kathmandu with 26 years of experience.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

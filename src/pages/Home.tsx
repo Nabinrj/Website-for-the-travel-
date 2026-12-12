@@ -1,15 +1,14 @@
 import { lazy, Suspense } from 'react';
 import HeroScrub from '../components/HeroScrub';
 import TripFinder from '../components/TripFinder';
-import EditorialIntro from '../components/EditorialIntro';
+import ExploreDestinations from '../components/ExploreDestinations';
+import PopularDestinations from '../components/PopularDestinations';
 import ImageMorphSection from '../components/ImageMorphSection';
 import HorizontalStory from '../components/HorizontalStory';
-import SenseOfPlace from '../components/SenseOfPlace';
 import ActivitiesList from '../components/ActivitiesList';
 import JourneyStats from '../components/JourneyStats';
 import RouteMap from '../components/RouteMap';
 import ExhibitionGallery from '../components/ExhibitionGallery';
-import LocationStory from '../components/LocationStory';
 import FinalCinematicCTA from '../components/FinalCinematicCTA';
 
 const HeliShowcase = lazy(() => import('../components/HeliShowcase'));
@@ -24,10 +23,10 @@ export default function Home({ onOpenEnquiry, onOpenLightbox }: HomeProps) {
     <>
       <HeroScrub />
       <TripFinder />
-      <EditorialIntro />
+      <ExploreDestinations />
+      <PopularDestinations onOpenEnquiry={onOpenEnquiry} />
       <ImageMorphSection />
       <HorizontalStory onOpenEnquiry={onOpenEnquiry} />
-      <SenseOfPlace />
       <ActivitiesList />
       <Suspense
         fallback={
@@ -46,7 +45,6 @@ export default function Home({ onOpenEnquiry, onOpenLightbox }: HomeProps) {
       <JourneyStats />
       <RouteMap onOpenEnquiry={onOpenEnquiry} />
       <ExhibitionGallery onSelectPlate={onOpenLightbox} />
-      <LocationStory />
       <FinalCinematicCTA onOpenEnquiry={onOpenEnquiry} />
     </>
   );

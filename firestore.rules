@@ -1,0 +1,144 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 3 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        (
+          request.auth.token.email == 'rajnabin2063@gmail.com' ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidCartItems(items) {
+      return items is list &&
+        items.size() <= 12 &&
+        (items.size() == 0 || items[0] is map);
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'referenceCode',
+          'fullName',
+          'email',
+          'packageSlug',
+          'packageTitle',
+          'departureMode',
+          'travellers',
+          'currency',
+          'estimatedTotalDisplay',
+          'cartItems',
+          'source',
+          'consentAccepted',
+          'status',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'referenceCode',
+          'fullName',
+          'email',
+          'phone',
+          'preferredDate',
+          'packageSlug',
+          'packageTitle',
+          'departureMode',
+          'travellers',
+          'currency',
+          'estimatedTotalDisplay',
+          'cartItems',
+          'notes',
+          'topic',
+          'source',
+          'consentAccepted',
+          'status',
+          'createdAt'
+        ]) &&
+        data.referenceCode is string &&
+        data.referenceCode.size() >= 8 &&
+        data.referenceCode.size() <= 32 &&
+        data.referenceCode.matches('^GWT-[0-9]{4}-[A-Z0-9]{4,8}$') &&
+        data.fullName is string &&
+        data.fullName.size() >= 2 &&
+        data.fullName.size() <= 100 &&
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 160 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
+        (!('preferredDate' in data) || (data.preferredDate is string && data.preferredDate.size() <= 32)) &&
+        data.packageSlug is string &&
+        data.packageSlug.size() >= 1 &&
+        data.packageSlug.size() <= 100 &&
+        data.packageTitle is string &&
+        data.packageTitle.size() >= 1 &&
+        data.packageTitle.size() <= 140 &&
+        data.departureMode is string &&
+        data.departureMode in ['shared', 'private'] &&
+        data.travellers is int &&
+        data.travellers >= 1 &&
+        data.travellers <= 30 &&
+        data.currency is string &&
+        data.currency in ['USD', 'NPR', 'EUR'] &&
+        data.estimatedTotalDisplay is string &&
+        data.estimatedTotalDisplay.size() >= 1 &&
+        data.estimatedTotalDisplay.size() <= 80 &&
+        isValidCartItems(data.cartItems) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 1500)) &&
+        (!('topic' in data) || (data.topic is string && data.topic.size() <= 100)) &&
+        data.source is string &&
+        data.source in ['enquiry-modal', 'contact-page'] &&
+        data.consentAccepted is bool &&
+        data.consentAccepted == true &&
+        data.status is string &&
+        data.status in ['new', 'reviewed', 'archived'] &&
+        data.createdAt is timestamp;
+    }
+
+    match /enquiries/{enquiryId} {
+      allow create: if isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time;
+
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+
+      allow update: if isAdmin() &&
+        isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+
+    match /admins/{adminId} {
+      allow read, write: if false;
+    }
+  }
+}

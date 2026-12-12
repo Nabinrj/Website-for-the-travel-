@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MEDIA } from '../data/siteData';
 import { isReducedMotionPreferred } from '../utils/formatters';
+
+const Hero3DCanvas = lazy(() => import('./Hero3DCanvas'));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -57,8 +59,6 @@ export default function HeroScrub() {
           start: 'top top',
           end: 'bottom bottom',
           scrub: 0.8,
-          pin: pinRef.current,
-          anticipatePin: 1,
         },
       });
 
@@ -82,10 +82,10 @@ export default function HeroScrub() {
   return (
     <section
       ref={sectionRef}
-      className="relative h-[165vh] lg:h-[185vh] bg-hero-bg overflow-hidden -mt-16 pt-16"
+      className="relative h-[165vh] lg:h-[185vh] motion-reduce:h-screen bg-hero-bg overflow-x-clip"
       aria-label="Himalayan Hero"
     >
-      <div ref={pinRef} className="relative h-screen w-full overflow-hidden">
+      <div ref={pinRef} className="sticky top-0 h-screen w-full overflow-hidden">
         {/* Layer 1: Top Sky (z-10) */}
         <div
           ref={skyRef}
@@ -98,6 +98,11 @@ export default function HeroScrub() {
             className="w-full h-full object-cover object-center opacity-85"
           />
         </div>
+
+        {/* Layer 1.5: Interactive 3D Himalayan Topographic Wireframe & Summit Dust (z-15) */}
+        <Suspense fallback={null}>
+          <Hero3DCanvas sectionRef={sectionRef} />
+        </Suspense>
 
         {/* Layer 2: Foreground Mountains (z-20) + 800px Skirt */}
         <div
@@ -150,7 +155,7 @@ export default function HeroScrub() {
         {/* Centered Hero Content Stack (z-30) */}
         <div
           ref={copyRef}
-          className="absolute inset-x-0 top-[48%] sm:top-[49%] md:top-[50%] -translate-y-1/2 pt-4 sm:pt-6 md:pt-8 flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 text-center z-30"
+          className="absolute inset-x-0 top-[43%] sm:top-[44%] md:top-[45%] -translate-y-1/2 pt-2 sm:pt-4 flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 text-center z-30"
         >
           {/* A. Top Eyebrow Badge */}
           <div className="hero-stagger inline-flex items-center px-3.5 py-1 sm:py-1.5 rounded-full bg-[#131a24]/55 backdrop-blur-md border border-[#EDE7DE]/15 drop-shadow-[0_2px_8px_rgba(10,14,22,0.8)] mb-3 sm:mb-4 md:mb-5 max-w-full">
@@ -186,7 +191,7 @@ export default function HeroScrub() {
           {/* 2. Premium Liquid-Glass CTA Button */}
           <div className="hero-stagger mt-7 sm:mt-8 md:mt-9">
             <a
-              href="#chapters"
+              href="#explore-destinations"
               className="group relative inline-flex items-center gap-3 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full overflow-hidden bg-[rgba(16,22,32,0.65)] hover:bg-[rgba(22,30,44,0.82)] backdrop-blur-xl border border-[rgba(237,231,222,0.22)] hover:border-[rgba(237,231,222,0.45)] shadow-[0_8px_32px_rgba(10,14,22,0.5),inset_0_1px_1px_rgba(255,255,255,0.18)] hover:shadow-[0_12px_40px_rgba(10,14,22,0.7),inset_0_1px_2px_rgba(255,255,255,0.28)] transition-all duration-500 ease-out -translate-y-0 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-1 focus:ring-[#EDE7DE]/40"
               style={{ WebkitBackdropFilter: 'blur(16px)' }}
             >
@@ -235,7 +240,7 @@ export default function HeroScrub() {
         </div>
 
         {/* Scroll Affordance */}
-        <div className="absolute bottom-20 sm:bottom-24 inset-x-0 z-30 flex justify-center">
+        <div className="absolute bottom-28 sm:bottom-32 inset-x-0 z-30 flex justify-center">
           <a
             href="#story"
             className="font-mono text-[10px] tracking-[0.28em] uppercase text-[#EDE7DE]/75 hover:text-[#FFFDF9] transition-colors"

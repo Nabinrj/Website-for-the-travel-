@@ -4,8 +4,13 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import EnquiryModal from './components/EnquiryModal';
 import LightboxModal from './components/LightboxModal';
+import TripCartDrawer from './components/TripCartDrawer';
 import CustomCursor from './components/CustomCursor';
+import ErrorBoundary from './components/ErrorBoundary';
+import { CartProvider, useCart } from './context/CartContext';
+import { PreferencesProvider } from './context/PreferencesContext';
 import { useLenis } from './hooks/useLenis';
+import { testFirestoreConnection } from './lib/firebase';
 
 import Home from './pages/Home';
 import Tours from './pages/Tours';
@@ -40,14 +45,19 @@ function ScrollToTopOnRouteChange() {
   return null;
 }
 
-export default function App() {
+function AppShell() {
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryPackageSlug, setEnquiryPackageSlug] = useState<string | undefined>(
     undefined
   );
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const { isCartOpen } = useCart();
 
-  useLenis(!enquiryOpen && lightboxIndex === null);
+  useLenis(!enquiryOpen && lightboxIndex === null && !isCartOpen);
+
+  useEffect(() => {
+    void testFirestoreConnection();
+  }, []);
 
   const handleOpenEnquiry = (packageSlug?: string) => {
     setEnquiryPackageSlug(packageSlug);
@@ -117,6 +127,8 @@ export default function App() {
 
       <Footer />
 
+      <TripCartDrawer onEnquireCart={handleOpenEnquiry} />
+
       <EnquiryModal
         isOpen={enquiryOpen}
         initialPackageSlug={enquiryPackageSlug}
@@ -129,5 +141,17 @@ export default function App() {
         onNavigate={setLightboxIndex}
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <PreferencesProvider>
+        <CartProvider>
+          <AppShell />
+        </CartProvider>
+      </PreferencesProvider>
+    </ErrorBoundary>
   );
 }

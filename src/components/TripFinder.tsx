@@ -1,7 +1,15 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Compass, ArrowRight } from 'lucide-react';
 import { ACTIVITIES, DESTINATIONS } from '../data/siteData';
+
+const QUICK_PICKS = [
+  { label: 'Everest Base Camp (15d)', to: '/tours/everest-base-camp-trek' },
+  { label: 'Annapurna Heli (1d)', to: '/tours/annapurna-base-camp-helicopter-tour' },
+  { label: 'Annapurna Trek (10d)', to: '/tours/annapurna-base-camp-trek' },
+  { label: 'Bhutan Cultural (6d)', to: '/tours/bhutan-paro-punakha-discovery' },
+  { label: 'Tibet Plateau (7d)', to: '/tours/tibet-lhasa-plateau-overland' },
+];
 
 export default function TripFinder() {
   const navigate = useNavigate();
@@ -136,6 +144,27 @@ export default function TripFinder() {
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
+
+        <div className="mt-4 pt-3.5 border-t border-divider-subtle flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted">
+          <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-muted">
+            Direct Routes:
+          </span>
+          {QUICK_PICKS.map((pick, idx) => (
+            <span key={pick.to} className="inline-flex items-center gap-4">
+              {idx > 0 && (
+                <span aria-hidden="true" className="text-divider-subtle">
+                  ·
+                </span>
+              )}
+              <Link
+                to={pick.to}
+                className="font-medium text-ink hover:text-brand-green underline-offset-4 hover:underline transition-colors whitespace-nowrap"
+              >
+                {pick.label}
+              </Link>
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   );

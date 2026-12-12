@@ -14,6 +14,18 @@ export type PackageCategory =
   | 'Wildlife & Nature'
   | 'Adventure & Culture';
 
+export interface ItineraryDay {
+  day: string;
+  title: string;
+  elevationM?: number;
+  detail: string;
+}
+
+export interface ElevationPoint {
+  stage: string;
+  meters: number;
+}
+
 export interface TourPackage {
   id: string;
   slug: string;
@@ -25,11 +37,16 @@ export interface TourPackage {
   activitySlug: ActivitySlug;
   category: PackageCategory;
   durationDays: number;
+  maxElevationM: number;
+  bestSeasons: string;
+  difficulty: 'Easy' | 'Moderate' | 'Challenging' | 'Aerial · All Ages';
   priceUsd: number; // 0 renders as "Price on request"
   summary: string;
   description: string;
   highlights: string[];
   includes: string[];
+  itinerary: ItineraryDay[];
+  elevationProfile: ElevationPoint[];
   image: string;
   imageAlt: string;
   imagePosition?: string;
@@ -138,3 +155,20 @@ export interface FaqItem {
   answer: string;
   category: 'Planning' | 'Helicopter' | 'Booking';
 }
+
+export interface OperationalCredential {
+  id: string;
+  label: string;
+  title: string;
+  detail: string;
+}
+
+export interface TravellerReview {
+  id: string;
+  author: string;
+  origin: string;
+  journey: string;
+  season: string;
+  quote: string;
+}
+

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Compass } from 'lucide-react';
+import { usePreferences } from '../context/PreferencesContext';
 import { PACKAGES, ROUTE_WAYPOINTS } from '../data/siteData';
-import { formatPrice } from '../utils/formatters';
 
 interface RouteMapProps {
   onOpenEnquiry: (packageSlug?: string) => void;
@@ -13,6 +13,7 @@ type MapFilter = 'all' | 'trek' | 'heli';
 export default function RouteMap({ onOpenEnquiry }: RouteMapProps) {
   const [filter, setFilter] = useState<MapFilter>('all');
   const [selectedId, setSelectedId] = useState<string>('wp-everest');
+  const { formatPerPerson } = usePreferences();
 
   const visibleWaypoints = useMemo(() => {
     if (filter === 'all') return ROUTE_WAYPOINTS;
@@ -47,7 +48,7 @@ export default function RouteMap({ onOpenEnquiry }: RouteMapProps) {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between border-b border-divider-subtle pb-6 mb-12 gap-6">
           <div>
             <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-muted mb-2">
-              06 · Journey Cartography
+              07 · Journey Cartography &amp; Record
             </p>
             <h2 className="font-display text-3xl sm:text-5xl text-ink">
               The Regions
@@ -243,7 +244,7 @@ export default function RouteMap({ onOpenEnquiry }: RouteMapProps) {
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-body tabular-nums">
                         <span>{pkg.durationDays} Days</span>
                         <span className="font-medium text-ink">
-                          {formatPrice(pkg.priceUsd)}
+                          {formatPerPerson(pkg.priceUsd)}
                         </span>
                       </div>
                     </div>

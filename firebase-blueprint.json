@@ -1,0 +1,127 @@
+{
+  "entities": {
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Traveller trip enquiry or combined Trip Cart submission sent to the Kathmandu operations desk.",
+      "type": "object",
+      "properties": {
+        "referenceCode": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32,
+          "pattern": "^GWT-[0-9]{4}-[A-Z0-9]{4,8}$",
+          "description": "Client-facing reference code returned on confirmation."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "preferredDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "packageSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "packageTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "departureMode": {
+          "type": "string",
+          "enum": ["shared", "private"]
+        },
+        "travellers": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["USD", "NPR", "EUR"]
+        },
+        "estimatedTotalDisplay": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "cartItems": {
+          "type": "array"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "source": {
+          "type": "string",
+          "enum": ["enquiry-modal", "contact-page"]
+        },
+        "consentAccepted": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceCode",
+        "fullName",
+        "email",
+        "packageSlug",
+        "packageTitle",
+        "departureMode",
+        "travellers",
+        "currency",
+        "estimatedTotalDisplay",
+        "cartItems",
+        "source",
+        "consentAccepted",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Authorized Kathmandu operations administrator marker.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Traveller enquiries and combined Trip Cart requests."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Kathmandu operator admin allowlist."
+    }
+  }
+}

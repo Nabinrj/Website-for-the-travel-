@@ -1,8 +1,9 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import CurrencySwitcher from '../components/CurrencySwitcher';
 import EditorialImage from '../components/EditorialImage';
+import { usePreferences } from '../context/PreferencesContext';
 import { DESTINATIONS, PACKAGES } from '../data/siteData';
-import { formatPrice } from '../utils/formatters';
 
 interface DestinationDetailProps {
   onOpenEnquiry: (packageSlug?: string) => void;
@@ -10,6 +11,7 @@ interface DestinationDetailProps {
 
 export default function DestinationDetail({ onOpenEnquiry }: DestinationDetailProps) {
   const { slug } = useParams<{ slug: string }>();
+  const { formatPerPerson } = usePreferences();
   const destination = DESTINATIONS.find((d) => d.slug === slug);
 
   if (!destination) {
@@ -36,13 +38,16 @@ export default function DestinationDetail({ onOpenEnquiry }: DestinationDetailPr
   return (
     <main className="bg-canvas min-h-screen py-14 sm:py-20 px-5 sm:px-8 lg:px-12">
       <div className="max-w-[1440px] mx-auto space-y-14">
-        <Link
-          to="/destinations"
-          className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.18em] uppercase text-muted hover:text-ink"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>All Destinations</span>
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Link
+            to="/destinations"
+            className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.18em] uppercase text-muted hover:text-ink"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>All Destinations</span>
+          </Link>
+          <CurrencySwitcher />
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">
@@ -104,6 +109,7 @@ export default function DestinationDetail({ onOpenEnquiry }: DestinationDetailPr
                     src={pkg.image}
                     alt={pkg.imageAlt}
                     label={pkg.title}
+                    objectPosition={pkg.imagePosition}
                     className="aspect-[4/3] w-full"
                   />
                   <div className="p-6 space-y-2.5">
@@ -123,7 +129,7 @@ export default function DestinationDetail({ onOpenEnquiry }: DestinationDetailPr
                 </div>
                 <div className="px-6 pb-6 pt-4 border-t border-divider-subtle flex items-center justify-between text-xs">
                   <span className="font-medium text-ink tabular-nums">
-                    {pkg.durationDays} Days · {formatPrice(pkg.priceUsd)}
+                    {pkg.durationDays} Days · {formatPerPerson(pkg.priceUsd)}
                   </span>
                   <Link
                     to={`/tours/${pkg.slug}`}

@@ -22,7 +22,7 @@ export default function Footer() {
             </p>
             <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-white/15 text-xs text-divider/85">
               <Award className="w-4 h-4 text-bronze shrink-0" />
-              <span>Tourism associations &amp; credentials — client badge pending</span>
+              <span>Thamel, Kathmandu · Direct Aviation &amp; Trail Desk</span>
             </div>
           </div>
 

@@ -1,12 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { usePreferences } from '../context/PreferencesContext';
 import { COMPANY_INFO } from '../data/siteData';
+import { submitEnquiry } from '../services/enquiries';
 import { buildWhatsAppUrl } from '../utils/formatters';
 
 export default function Contact() {
   const [searchParams] = useSearchParams();
   const serviceParam = searchParams.get('service');
+  const { currency } = usePreferences();
 
   const initialTopic =
     serviceParam === 'flight'
@@ -20,16 +23,42 @@ export default function Contact() {
   const [topic, setTopic] = useState(initialTopic);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [referenceCode, setReferenceCode] = useState<string | null>(null);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!name.trim() || name.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError('Please enter your name and a valid email address.');
       return;
     }
     setError('');
-    setSubmitted(true);
+    setSubmitting(true);
+
+    try {
+      const saved = await submitEnquiry({
+        fullName: name,
+        email,
+        packageSlug: serviceParam || 'general-desk',
+        packageTitle: topic,
+        departureMode: 'private',
+        travellers: 2,
+        currency,
+        estimatedTotalDisplay: 'On Request',
+        cartItems: [],
+        notes: message,
+        topic,
+        source: 'contact-page',
+        consentAccepted: true,
+      });
+      setReferenceCode(saved.referenceCode);
+    } catch {
+      setError(
+        'Could not save your message right now. Please message our Kathmandu desk directly on WhatsApp.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -78,6 +107,7 @@ export default function Contact() {
                   >
                     {COMPANY_INFO.whatsappDisplay}
                   </a>
+                  <p className="text-xs text-muted mt-1">{COMPANY_INFO.emailNote}</p>
                 </div>
               </div>
 
@@ -98,17 +128,22 @@ export default function Contact() {
           </div>
 
           <div className="lg:col-span-7 rounded-2xl border border-divider-subtle bg-canvas-secondary/35 p-6 sm:p-8">
-            {submitted ? (
+            {referenceCode ? (
               <div className="space-y-5" aria-live="polite">
                 <div className="flex items-start gap-3 p-4 rounded-xl bg-brand-green/10 border border-brand-green/30">
                   <CheckCircle2 className="w-5 h-5 text-brand-green shrink-0 mt-0.5" />
-                  <p className="text-sm text-ink leading-relaxed">
-                    This form is not connected yet, so nothing was sent. Message us on WhatsApp to reach the team now.
-                  </p>
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold text-ink">
+                      Enquiry Saved · Reference {referenceCode}
+                    </p>
+                    <p className="text-sm text-body leading-relaxed">
+                      Your message has been logged for our Kathmandu desk. Continue on WhatsApp if you would like immediate assistance.
+                    </p>
+                  </div>
                 </div>
                 <a
                   href={buildWhatsAppUrl(
-                    `Hello Galaxy World Travels (${topic}) — Name: ${name}. ${message}`
+                    `Hello Galaxy World Travels [Ref: ${referenceCode}] (${topic}) — Name: ${name}. ${message}`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -198,9 +233,10 @@ export default function Contact() {
 
                 <button
                   type="submit"
-                  className="px-7 py-3 rounded-full bg-ink text-canvas text-sm font-medium hover:bg-brand-green transition-colors"
+                  disabled={submitting}
+                  className="px-7 py-3 rounded-full bg-ink text-canvas text-sm font-medium hover:bg-brand-green disabled:opacity-60 transition-colors"
                 >
-                  Prepare Enquiry
+                  {submitting ? 'Saving Enquiry...' : 'Submit Enquiry'}
                 </button>
               </form>
             )}

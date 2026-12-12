@@ -52,7 +52,7 @@ export default function ExhibitionGallery({ onSelectPlate }: ExhibitionGalleryPr
         <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-divider-subtle pb-5 mb-14 sm:mb-20 gap-3">
           <div>
             <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-muted mb-2">
-              07 · Photography Exhibition
+              08 · Photography Exhibition
             </p>
             <h2 className="font-display text-3xl sm:text-5xl text-ink">
               The Choreography of Light

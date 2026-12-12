@@ -2,14 +2,18 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import EditorialImage from './EditorialImage';
-import { ACTIVITIES } from '../data/siteData';
+import { ACTIVITIES, SENSE_OF_PLACE } from '../data/siteData';
 
 export default function ActivitiesList() {
   const [activeId, setActiveId] = useState<string>(ACTIVITIES[0].id);
   const [openMobileId, setOpenMobileId] = useState<string | null>(ACTIVITIES[0].id);
 
-  const activeActivity =
-    ACTIVITIES.find((item) => item.id === activeId) ?? ACTIVITIES[0];
+  const activeIndex = Math.max(
+    0,
+    ACTIVITIES.findIndex((item) => item.id === activeId)
+  );
+  const activeActivity = ACTIVITIES[activeIndex] ?? ACTIVITIES[0];
+  const activeSense = SENSE_OF_PLACE[activeIndex] ?? SENSE_OF_PLACE[0];
 
   return (
     <section
@@ -20,7 +24,7 @@ export default function ActivitiesList() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-divider-subtle pb-5 mb-12 sm:mb-16 gap-3">
           <div>
             <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-muted mb-2">
-              04 · Activities
+              05 · Experiences &amp; Sense of Place
             </p>
             <h2 className="font-display text-3xl sm:text-5xl text-ink">
               What You Can Do
@@ -94,13 +98,21 @@ export default function ActivitiesList() {
                 objectPosition={activeActivity.imagePosition}
                 className="aspect-[4/3] w-full rounded-xl"
               />
-              <div className="p-4 space-y-2">
+              <div className="p-4 space-y-3">
                 <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-bronze">
-                  {activeActivity.name}
+                  {activeActivity.name} · {activeSense.title}
                 </p>
                 <p className="text-sm text-body leading-relaxed">
                   {activeActivity.detail}
                 </p>
+                <div className="pt-3 border-t border-divider-subtle">
+                  <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-brand-green mb-1">
+                    Sensory Note
+                  </p>
+                  <p className="font-display italic text-lg text-ink leading-snug">
+                    {activeSense.sensoryNote}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -110,6 +122,7 @@ export default function ActivitiesList() {
         <div className="lg:hidden divide-y divide-divider-subtle border-b border-divider-subtle">
           {ACTIVITIES.map((activity, idx) => {
             const isOpen = openMobileId === activity.id;
+            const sense = SENSE_OF_PLACE[idx] ?? SENSE_OF_PLACE[0];
             return (
               <div key={activity.id} className="py-4">
                 <button
@@ -146,6 +159,9 @@ export default function ActivitiesList() {
                     />
                     <p className="text-sm text-body leading-relaxed">
                       {activity.detail}
+                    </p>
+                    <p className="font-display italic text-lg text-ink leading-snug border-t border-divider-subtle pt-3">
+                      {sense.sensoryNote}
                     </p>
                     <Link
                       to={`/tours?activity=${encodeURIComponent(activity.slug)}`}

@@ -28,7 +28,23 @@ export function useLenis(active = true): void {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    let rafRefreshId = 0;
+    const scheduleRefresh = () => {
+      if (rafRefreshId) cancelAnimationFrame(rafRefreshId);
+      rafRefreshId = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+    };
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => scheduleRefresh())
+        : null;
+    resizeObserver?.observe(document.body);
+
     return () => {
+      if (rafRefreshId) cancelAnimationFrame(rafRefreshId);
+      resizeObserver?.disconnect();
       gsap.ticker.remove(tick);
       lenis.destroy();
     };

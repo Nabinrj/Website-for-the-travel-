@@ -1,9 +1,12 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, RotateCcw, Search } from 'lucide-react';
+import { ArrowUpRight, Check, RotateCcw, Search, ShoppingBag } from 'lucide-react';
+import CurrencySwitcher from '../components/CurrencySwitcher';
 import EditorialImage from '../components/EditorialImage';
+import SpatialCard from '../components/SpatialCard';
+import { useCart } from '../context/CartContext';
+import { usePreferences } from '../context/PreferencesContext';
 import { ACTIVITIES, DESTINATIONS, PACKAGES } from '../data/siteData';
-import { formatPrice } from '../utils/formatters';
 
 interface ToursProps {
   onOpenEnquiry: (packageSlug?: string) => void;
@@ -11,8 +14,11 @@ interface ToursProps {
 
 export default function Tours({ onOpenEnquiry }: ToursProps) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { isInCart, addToCart, openCart } = useCart();
+  const { formatPerPerson } = usePreferences();
 
   const destination = searchParams.get('destination') || '';
+  const region = searchParams.get('region') || '';
   const activity = searchParams.get('activity') || '';
   const category = searchParams.get('category') || '';
   const duration = searchParams.get('duration') || '';
@@ -36,6 +42,7 @@ export default function Tours({ onOpenEnquiry }: ToursProps) {
   const filteredPackages = useMemo(() => {
     return PACKAGES.filter((pkg) => {
       if (destination && pkg.destinationSlug !== destination) return false;
+      if (region && !pkg.region.toLowerCase().includes(region.toLowerCase())) return false;
       if (activity && pkg.activitySlug !== activity) return false;
       if (category && pkg.category !== category) return false;
 
@@ -69,10 +76,10 @@ export default function Tours({ onOpenEnquiry }: ToursProps) {
 
       return true;
     });
-  }, [destination, activity, category, duration, budget, q]);
+  }, [destination, region, activity, category, duration, budget, q]);
 
   const hasActiveFilters = Boolean(
-    destination || activity || category || duration || budget || q
+    destination || region || activity || category || duration || budget || q
   );
 
   return (
@@ -86,9 +93,12 @@ export default function Tours({ onOpenEnquiry }: ToursProps) {
             <h1 className="font-display text-4xl sm:text-6xl text-ink leading-none">
               Curated Himalayan Journeys
             </h1>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted tabular-nums">
-              Showing {filteredPackages.length} of {PACKAGES.length} Journeys
-            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <CurrencySwitcher />
+              <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted tabular-nums">
+                Showing {filteredPackages.length} of {PACKAGES.length} Journeys
+              </p>
+            </div>
           </div>
         </div>
 
@@ -164,7 +174,7 @@ export default function Tours({ onOpenEnquiry }: ToursProps) {
           {hasActiveFilters && (
             <div className="flex items-center justify-between pt-2 border-t border-divider-subtle">
               <span className="text-xs text-body">
-                Active filters applied{category ? ` · ${category}` : ''}
+                Active filters applied{region ? ` · ${region}` : ''}{category ? ` · ${category}` : ''}
               </span>
               <button
                 type="button"
@@ -207,10 +217,10 @@ export default function Tours({ onOpenEnquiry }: ToursProps) {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredPackages.map((pkg) => (
-              <article
-                key={pkg.id}
-                className="group flex flex-col justify-between rounded-2xl border border-divider-subtle bg-white/40 overflow-hidden"
-              >
+              <SpatialCard key={pkg.id} className="h-full">
+                <article
+                  className="group h-full flex flex-col justify-between rounded-2xl border border-divider-subtle bg-white/45 overflow-hidden shadow-[0_14px_38px_rgba(23,25,24,0.05)]"
+                >
                 <div>
                   <Link to={`/tours/${pkg.slug}`} className="block">
                     <EditorialImage
@@ -249,22 +259,47 @@ export default function Tours({ onOpenEnquiry }: ToursProps) {
                 <div className="px-6 pb-6 pt-4 border-t border-divider-subtle flex items-center justify-between gap-4">
                   <div className="text-xs text-body tabular-nums">
                     <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-                      {pkg.durationDays} {pkg.durationDays === 1 ? 'Day' : 'Days'}
+                      {pkg.durationDays} {pkg.durationDays === 1 ? 'Day' : 'Days'} · {pkg.maxElevationM.toLocaleString()} m · {pkg.difficulty}
                     </span>
                     <span className="font-medium text-ink text-sm">
-                      {formatPrice(pkg.priceUsd)}
+                      {formatPerPerson(pkg.priceUsd)}
                     </span>
                   </div>
 
-                  <Link
-                    to={`/tours/${pkg.slug}`}
-                    className="px-4 py-2 rounded-full bg-ink text-canvas text-xs font-medium hover:bg-brand-green transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
-                  >
-                    <span>Details</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </Link>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => (isInCart(pkg.slug) ? openCart() : addToCart(pkg.slug, 2))}
+                      className={`px-3 py-2 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1 whitespace-nowrap ${
+                        isInCart(pkg.slug)
+                          ? 'border-brand-green bg-brand-green/10 text-brand-green'
+                          : 'border-divider-subtle text-ink hover:border-ink'
+                      }`}
+                    >
+                      {isInCart(pkg.slug) ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Added</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag className="w-3.5 h-3.5" />
+                          <span>Add</span>
+                        </>
+                      )}
+                    </button>
+
+                    <Link
+                      to={`/tours/${pkg.slug}`}
+                      className="px-4 py-2 rounded-full bg-ink text-canvas text-xs font-medium hover:bg-brand-green transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                    >
+                      <span>Details</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
                 </div>
               </article>
+              </SpatialCard>
             ))}
           </div>
         )}
